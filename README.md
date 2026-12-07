@@ -15,7 +15,14 @@ Agents and developer tools paste logs, configs and paths into third-party LLMs, 
 
 ## Quick start
 
-Python 3.9 or newer (tested on 3.9 and 3.13). From a clone, no install needed:
+Python 3.9 or newer (tested on 3.9 and 3.13), zero third-party dependencies. Run directly with `uvx` (no clone required):
+
+```sh
+uvx --from git+https://github.com/Ethan-da-Tech-Wizard/relayscrub.git relayscrub-scrub out < prompt.txt
+uvx --from git+https://github.com/Ethan-da-Tech-Wizard/relayscrub.git relayscrub-inbound in --round 1 < reply.txt
+```
+
+Or from a clone, no install needed:
 
 ### Visual Walkthrough & Execution Previews
 

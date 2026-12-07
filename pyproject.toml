@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,17 +8,29 @@ version = "1.0.0"
 description = "Experimental offline, stdlib-only scrubber for secrets and personal data in prompts, plus fencing for untrusted LLM replies."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT OR Apache-2.0" }
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 authors = [
-    { name = "Ethan-da-Tech-Wizard" }
+    { name = "Ethan-da-Tech-Wizard" },
+]
+keywords = [
+    "llm",
+    "prompt-security",
+    "secret-scrubber",
+    "pii-redaction",
+    "prompt-injection",
+    "ai-agents",
+    "security",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Security",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -27,8 +39,8 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/Ethan-da-Tech-Wizard/relayscrub"
+Repository = "https://github.com/Ethan-da-Tech-Wizard/relayscrub"
 Issues = "https://github.com/Ethan-da-Tech-Wizard/relayscrub/issues"
-Repository = "https://github.com/Ethan-da-Tech-Wizard/relayscrub.git"
 
 [project.scripts]
 relayscrub-scrub = "relayscrub.scrub:main"
