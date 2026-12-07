@@ -22,6 +22,7 @@ import binascii
 import codecs
 import html
 import importlib
+import json
 import os
 import re
 import secrets
@@ -815,9 +816,14 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("in")
     p.add_argument("--round", type=int, required=True, dest="round_no")
+    # Machine-readable output for CI/scripts: the structured result dict as JSON, nothing else on stdout.
+    p.add_argument("--json", action="store_true", help="print the result as JSON instead of text")
     a = ap.parse_args(argv)
     data = sys.stdin.read()
     res = ingest_untrusted_reply(data, a.round_no)
+    if a.json:
+        print(json.dumps(res, indent=2))
+        return 0
     print(res["block"])
     print()
     print(render_table(res["items"]))
