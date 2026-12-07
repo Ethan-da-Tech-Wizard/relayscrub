@@ -486,6 +486,18 @@ class TestSafetyAndCLI(unittest.TestCase):
         self.assertIn("injection", p.stdout)
         self.assertIn("0 will run on their own", p.stdout)
 
+    # --json prints only the structured result dict, so scripts can parse stdout directly.
+    def test_cli_json(self):
+        p = subprocess.run([sys.executable, INBOUND_SCRIPT, "in", "--round", "2", "--json"],
+                           input="Finding: x\n", capture_output=True, text=True, timeout=30)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        res = json.loads(p.stdout)
+        for key in ("round", "nonce", "block", "clean_text", "items", "flagged",
+                    "warnings", "summary", "auto_run", "thoughts"):
+            self.assertIn(key, res)
+        self.assertEqual(res["round"], 2)
+        self.assertEqual(res["auto_run"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
