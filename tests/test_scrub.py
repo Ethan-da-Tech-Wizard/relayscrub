@@ -208,6 +208,17 @@ class TestScrub(unittest.TestCase):
         t = "%s ghp_%s %s Bearer abcdefgh12345678 xoxb-1234567890-abcdef" % (KEYB, "a" * 24, "AKIA" + "ABCDEFGHIJKLMNOP")
         c = self.gone(t, KEYB, "ghp_", "AKIAABC", "abcdefgh1234", "xoxb")
 
+    # Stripe, Hugging Face and npm tokens are removed in plain text, and ordinary prose that
+    # only mentions the prefixes is left alone.
+    def test_stripe_huggingface_npm_tokens(self):
+        for tok in (FSTRIPE, FSTRIPER, FHF, FNPM):
+            c, rep = self.clean("deploy with %s now" % tok)
+            self.assertNotIn(tok[3:], c)
+            self.assertNotIn(tok, c)
+            self.assertNotEqual(c, "deploy with %s now" % tok)
+        for prose in ("see hf_ docs and npm_ prefix", "the sk_live_ and rk_test_ prefixes", "use npm_config_cache and hf_hub"):
+            self.assertEqual(self.clean(prose)[0], prose)
+
     # key=value, key: value, JSON-quoted and 'the password is X' phrasings; values with
     # spaces must be removed in full.
     def test_password_forms(self):
@@ -431,6 +442,10 @@ def J(*p):
 FGH = J("gh", "p_", "Q7xK2mPz9LrT4vWb8NcY1dHs6JfGa3EoUiZ5")
 FAK = J("AK", "IA", "ZQ7XK2MPZ9LRT4VW")
 FSK = J("s", "k-", "projAb3dE6gH9jK2mN5pQ8sT1vX4zC7")
+FSTRIPE = J("s", "k_li", "ve_", "Q7xK2mPz9LrT4vWb8NcY1dHs")
+FSTRIPER = J("r", "k_te", "st_", "Q7xK2mPz9LrT4vWb8NcY1dHs")
+FHF = J("h", "f_", "Q7xK2mPz9LrT4vWb8NcY1dHs6JfGa")
+FNPM = J("np", "m_", "Q7xK2mPz9LrT4vWb8NcY1dHs6JfGa")
 FPW = J("Zq9!fake", "Passw0rd-77")
 # Octets of a fake MAC for notation tests.
 FOCT = ["02", "5e", "c1", "1b", "5c", "9d"]
@@ -470,6 +485,13 @@ class TestObfuscation(unittest.TestCase):
         self.gone("aws %s %s" % (FAK[:8], FAK[8:]), FAK)
         self.gone("aws " + FAK.lower(), FAK)
         self.gone("key %s\n%s" % (FSK[:8], FSK[8:]), FSK)
+
+    # Stripe, Hugging Face and npm tokens split across lines, spaces and string pieces.
+    def test_stripe_huggingface_npm_tokens_split(self):
+        for tok in (FSTRIPE, FSTRIPER, FHF, FNPM):
+            for t in ("tok %s\n%s" % (tok[:12], tok[12:]), "tok %s %s" % (tok[:14], tok[14:]),
+                      'tok = "%s" + "%s"' % (tok[:10], tok[10:]), "tok " + " ".join(tok)):
+                self.gone(t, tok)
 
     # Reversed and rot13 copies of keys, hosts and e-mails.
     def test_reversed_and_rot13(self):

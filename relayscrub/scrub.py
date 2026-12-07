@@ -262,6 +262,9 @@ def _name_rx(name: str) -> "re.Pattern[str]":
 #       * AIza[...]: Google cloud platform API keys
 #       * xox[abprs]-[...]: Slack bot and user OAuth tokens
 #       * eyJ[...]: JSON Web Tokens (JWT base64-encoded header)
+#       * [sr]k_(live|test)_[...]: Stripe secret and restricted keys
+#       * hf_[...]: Hugging Face user access tokens
+#       * npm_[...]: npm access tokens
 #       * -----BEGIN ... KEY-----: OpenSSH and RSA/ECDSA private key blocks
 # ==============================================================================
 
@@ -317,11 +320,14 @@ SECRET_RES = [
     re.compile(r"AIza[0-9A-Za-z_\-]{30,}"),
     re.compile(r"xox[abprs]-[A-Za-z0-9\-]{10,}"),
     re.compile(r"eyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*"),
+    re.compile(r"(?<![A-Za-z0-9])[sr]k_(?:live|test)_[A-Za-z0-9]{16,}"),
+    re.compile(r"(?<![A-Za-z0-9])hf_[A-Za-z0-9]{20,}"),
+    re.compile(r"(?<![A-Za-z0-9])npm_[A-Za-z0-9]{20,}"),
     re.compile(r"(?:ssh-(?:rsa|ed25519|dss)|ecdsa-sha2-\S+|sk-ssh-\S+)[ \t]+AAAA[A-Za-z0-9+/=]+"),
     re.compile(r"(?i)(?<![a-z0-9+.\-])[a-z][a-z0-9+.\-]{0,30}://[^\s/:@]{1,128}:[^\s/@]{1,256}@"),
     re.compile(r"(?<![0-9A-Za-z])[0-9a-fA-F]{32,}(?![0-9A-Za-z])"),
     # leading part of a known key shape followed by an ellipsis
-    re.compile(r"(?<![A-Za-z0-9])(?:gh[pousr]_|github_pat_|sk-|AKIA|AIza|xox[abprs]-|eyJ)[A-Za-z0-9_\-]{4,64}(?:\.{2,}|\u2026)"),
+    re.compile(r"(?<![A-Za-z0-9])(?:gh[pousr]_|github_pat_|sk-|AKIA|AIza|xox[abprs]-|eyJ|[sr]k_(?:live|test)_|hf_|npm_)[A-Za-z0-9_\-]{4,64}(?:\.{2,}|\u2026)"),
 ]
 # Any 32+ char run of base64/url-safe characters; filtered by _long_token_ok().
 LONG_TOKEN = re.compile(r"[A-Za-z0-9+/=_\-]{32,}")
@@ -401,6 +407,9 @@ PREFIX_RES = [
     re.compile(r"AIza[0-9A-Za-z_\-]{30,40}"),
     re.compile(r"xox[abprs]-[A-Za-z0-9\-]{10,60}"),
     re.compile(r"eyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*"),
+    re.compile(r"[sr]k_(?:live|test)_[A-Za-z0-9]{16,48}"),
+    re.compile(r"hf_[A-Za-z0-9]{20,48}"),
+    re.compile(r"npm_[A-Za-z0-9]{20,48}"),
 ]
 # Translate tables that delete characters used to split a secret across pieces
 # (whitespace, quotes, '+', '|', ...). JOIN_DROP2 also drops structural punctuation.
